@@ -1,0 +1,15 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Painel — Alemão A1</title><link rel="stylesheet" href="css/estilo.css"></head><body>
+<header><h1>Curso de Alemão A1 — Painel do Aluno</h1><p>Capítulos 1 a 12 · estudo, simulado, histórico e desempenho</p></header>
+<main class="container">
+<section class="card profile-home"><label>Nome do aluno <input id="studentNameHome" type="text" maxlength="80"></label><p class="translation">O nome será usado nos certificados de conclusão.</p></section>
+<section class="stats overview"><div class="stat">Progresso geral<b id="totalAnswered">0/600</b></div><div class="stat">Aproveitamento histórico<b id="totalAccuracy">0%</b><div class="progress"><div id="accuracyBar"></div></div></div><div class="stat">Tempo acumulado<b id="totalTime">0:00</b></div><div class="stat">Medalha geral<b id="totalMedal">📘 Em progresso</b></div></section>
+<section id="chapterDashboard" class="grid"></section>
+
+<section class="card">
+<div class="section-head"><div><h2>Módulos extras</h2><p class="translation">Ferramentas independentes de reforço e revisão. Elas têm progresso próprio, separado do progresso dos capítulos.</p></div></div>
+<div id="extraDashboard" class="grid"></div>
+</section>
+
+<section class="card"><div class="section-head"><div><h2>Histórico de tentativas</h2><p class="translation">Resultados registrados ao finalizar cada tentativa nos capítulos.</p></div><button id="clearHistory" class="danger">Apagar histórico</button></div><div class="table-wrap"><table><thead><tr><th>Data</th><th>Capítulo</th><th>Modo</th><th>Resultado</th><th>Percentual</th><th>Tempo</th><th>Medalha</th></tr></thead><tbody id="historyRows"></tbody></table></div></section>
+<section class="card info-grid"><div><h3>Modo Estudo</h3><p>Permite corrigir cada questão e abrir as explicações durante o exercício.</p></div><div><h3>Simulado Goethe A1</h3><p>Não revela gabarito nem explicações antes da finalização da tentativa.</p></div><div><h3>Backup e restauração</h3><p>Use os botões dentro de qualquer capítulo para exportar ou restaurar o progresso em JSON.</p></div></section>
+</main><script src="js/dashboard.js"></script></body></html>

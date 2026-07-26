@@ -1,0 +1,14 @@
+PROJETO UNIFICADO — CURSO DE ALEMÃO A1.1
+
+Conteúdo:
+- Capítulos 1 a 5 preservados sem alterações.
+- Capítulos 6 a 12 adicionados no mesmo mecanismo de estudo e acompanhamento.
+- Cada capítulo possui 50 questões autorais, traduções, explicações, gabarito, modo estudo, simulado, histórico e certificado.
+
+COMO ABRIR:
+1. Descompacte o arquivo ZIP.
+2. Abra index.html no navegador (Chrome, Edge ou Firefox).
+3. O progresso fica salvo no navegador por localStorage.
+
+OBSERVAÇÃO:
+Os novos exercícios são material didático autoral estruturado a partir dos temas e objetivos comunicativos dos capítulos 6 a 12 do nível A1.1. Não constituem reprodução integral dos livros-fonte.

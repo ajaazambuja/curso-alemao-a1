@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Treino de Alemão — Certificação</title>
+<style>
+:root {
+  --bg:#f4f7fb; --card:#fff; --text:#172033; --muted:#637083;
+  --primary:#1f5fbf; --primary2:#164a96; --ok:#177245; --bad:#b42318;
+  --line:#dce3ed; --soft:#eaf2ff; --shadow:0 8px 24px rgba(31,55,90,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+header{background:linear-gradient(135deg,#153b74,#2572d4);color:#fff;padding:30px 18px}
+.header-inner{max-width:980px;margin:auto}
+h1{margin:0 0 8px;font-size:clamp(1.7rem,4vw,2.6rem)}
+.subtitle{margin:0;opacity:.92}
+main{max-width:980px;margin:22px auto;padding:0 16px 50px}
+.toolbar,.progress-card,.question-card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.progress-card{padding:18px;margin-bottom:16px}
+.progress-row{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.progress-track{height:13px;background:#e6ebf2;border-radius:99px;overflow:hidden;margin-top:12px}
+.progress-bar{height:100%;width:0;background:linear-gradient(90deg,#1f5fbf,#42a5f5);transition:.3s}
+.toolbar{padding:14px;display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;position:sticky;top:8px;z-index:5}
+button,select{font:inherit}
+button{border:0;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:700}
+.primary{background:var(--primary);color:white}
+.primary:hover{background:var(--primary2)}
+.secondary{background:#edf2f8;color:#26364d}
+.danger{background:#fff0ef;color:var(--bad);border:1px solid #f2c9c5}
+select{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:white}
+.question-card{padding:20px;margin:0 0 18px;scroll-margin-top:100px}
+.question-card.done{border-left:6px solid var(--ok)}
+.question-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.badge{display:inline-block;background:var(--soft);color:var(--primary2);font-size:.78rem;font-weight:800;padding:4px 9px;border-radius:99px}
+.q-number{color:var(--muted);font-weight:800}
+.prompt{font-size:1.12rem;font-weight:750;margin:16px 0}
+.options{display:grid;gap:9px}
+.option{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:11px;padding:11px;cursor:pointer;transition:.15s}
+.option:hover{border-color:#7aa7df;background:#f8fbff}
+.option.selected{border-color:var(--primary);background:var(--soft)}
+.option.correct{border-color:var(--ok);background:#eaf8f0}
+.option.wrong{border-color:var(--bad);background:#fff0ef}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+.feedback,.translation{display:none;margin-top:14px;padding:13px;border-radius:10px}
+.feedback.show,.translation.show{display:block}
+.feedback.ok{background:#eaf8f0;color:#0f5b37}
+.feedback.bad{background:#fff0ef;color:#8c1d16}
+.translation{background:#fff8df;border:1px solid #f0dc91}
+.completed-label{display:flex;align-items:center;gap:7px;font-weight:700;color:var(--ok)}
+.completed-label input{width:18px;height:18px}
+.empty{text-align:center;padding:35px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);padding:20px}
+@media(max-width:600px){.toolbar>*{flex:1 1 auto}.question-head{flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <a href="../index.html" style="color:#fff;opacity:.9;text-decoration:none;font-weight:700;display:inline-block;margin-bottom:10px">← Painel do aluno</a>
+    <h1>Treino de Alemão</h1>
+    <p class="subtitle">Questões objetivas de vocabulário, gramática e compreensão — nível básico (A1/A2).</p>
+  </div>
+</header>
+
+<main>
+  <section class="progress-card">
+    <div class="progress-row">
+      <strong id="progressText">0 de 36 realizadas</strong>
+      <span id="scoreText">Acertos: 0</span>
+    </div>
+    <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+  </section>
+
+  <section class="toolbar" aria-label="Controles">
+    <select id="sectionFilter" aria-label="Filtrar por seção">
+      <option value="all">Todas as seções</option>
+    </select>
+    <select id="statusFilter" aria-label="Filtrar por situação">
+      <option value="all">Todas as questões</option>
+      <option value="pending">Somente pendentes</option>
+      <option value="done">Somente realizadas</option>
+    </select>
+    <button class="secondary" id="continueBtn">Continuar de onde parei</button>
+    <button class="danger" id="resetBtn">Zerar progresso</button>
+  </section>
+
+  <div id="questions"></div>
+</main>
+
+<footer>O progresso fica salvo automaticamente neste navegador.</footer>
+
+<script>
+const QUESTIONS = [{"section": "Vocabulário", "prompt": "Du triffst deinen ______ im Treppenhaus.", "options": ["Nachbarn", "Lehrer", "Zug", "Ausflug"], "answer": 0, "translation": "Você encontra seu vizinho na escadaria.", "explanation": "„Nachbar“ significa vizinho. Após „deinen“, usa-se o acusativo: „Nachbarn“."}, {"section": "Vocabulário", "prompt": "Am Montag beginnt mein neuer ______.", "options": ["Deutschkurs", "Schlüssel", "Regen", "Abschied"], "answer": 0, "translation": "Na segunda-feira começa meu novo curso de alemão.", "explanation": "„Deutschkurs“ significa curso de alemão."}, {"section": "Vocabulário", "prompt": "Ich habe morgen einen wichtigen ______ beim Arzt.", "options": ["Termin", "Ausflug", "Zug", "Nachbar"], "answer": 0, "translation": "Amanhã tenho um compromisso importante no médico.", "explanation": "„Termin“ é um compromisso ou horário marcado."}, {"section": "Vocabulário", "prompt": "Nächstes ______ möchte ich nach Deutschland reisen.", "options": ["Jahr", "Wetter", "Wasser", "Kind"], "answer": 0, "translation": "No próximo ano, quero viajar para a Alemanha.", "explanation": "A expressão correta é „nächstes Jahr“."}, {"section": "Vocabulário", "prompt": "Das ______ ist heute sehr schön.", "options": ["Wetter", "Wahrheit", "Aufgabe", "Schule"], "answer": 0, "translation": "O tempo está muito bonito hoje.", "explanation": "„Wetter“ significa tempo ou clima."}, {"section": "Vocabulário", "prompt": "Ich mache jeden Abend meine ______.", "options": ["Hausaufgaben", "Schlüssel", "Tage", "Vorstellung"], "answer": 0, "translation": "Faço minha tarefa de casa todas as noites.", "explanation": "„Hausaufgaben“ significa tarefas de casa."}, {"section": "Vocabulário", "prompt": "Unsere Klasse macht am Samstag einen ______.", "options": ["Ausflug", "Termin", "Abschied", "Deutschkurs"], "answer": 0, "translation": "Nossa turma faz um passeio no sábado.", "explanation": "„Ausflug“ significa passeio ou excursão."}, {"section": "Vocabulário", "prompt": "Der ______ erklärt die Aufgabe.", "options": ["Lehrer", "Nachbar", "Zug", "Regen"], "answer": 0, "translation": "O professor explica a tarefa.", "explanation": "„Lehrer“ significa professor."}, {"section": "Vocabulário", "prompt": "Bitte sag mir die ______.", "options": ["Wahrheit", "Schule", "Vorstellung", "Übersetzung"], "answer": 0, "translation": "Por favor, diga-me a verdade.", "explanation": "„Wahrheit“ significa verdade."}, {"section": "Vocabulário", "prompt": "Der ______ kommt zehn Minuten später.", "options": ["Zug", "Lehrer", "Schlüssel", "Abschied"], "answer": 0, "translation": "O trem chega dez minutos mais tarde.", "explanation": "„Zug“ significa trem."}, {"section": "Vocabulário", "prompt": "Die Kinder gehen jeden Tag zur ______.", "options": ["Schule", "Wahrheit", "Aufgabe", "Übersetzung"], "answer": 0, "translation": "As crianças vão todos os dias à escola.", "explanation": "„Schule“ significa escola."}, {"section": "Vocabulário", "prompt": "Wir gehen zu Fuß nach ______.", "options": ["Hause", "Schule", "Zug", "Termin"], "answer": 0, "translation": "Nós vamos para casa a pé.", "explanation": "A expressão fixa é „zu Fuß nach Hause“."}, {"section": "Vocabulário", "prompt": "Wegen des ______ bleiben wir zu Hause.", "options": ["Regens", "Kindes", "Zuges", "Lehrers"], "answer": 0, "translation": "Por causa da chuva, ficamos em casa.", "explanation": "Depois de „wegen“, é comum usar o genitivo: „wegen des Regens“."}, {"section": "Vocabulário", "prompt": "Ich kann meinen ______ nicht finden.", "options": ["Schlüssel", "Wetter", "Jahr", "Regen"], "answer": 0, "translation": "Não consigo encontrar minha chave.", "explanation": "„Schlüssel“ significa chave."}, {"section": "Vocabulário", "prompt": "Das Kind läuft sehr ______.", "options": ["schnell", "müde", "wichtig", "später"], "answer": 0, "translation": "A criança corre muito rápido.", "explanation": "„schnell“ significa rápido."}, {"section": "Vocabulário", "prompt": "Möchtest du ein Glas ______?", "options": ["Wasser", "Wetter", "Jahr", "Regen"], "answer": 0, "translation": "Você gostaria de um copo de água?", "explanation": "A expressão é „ein Glas Wasser“."}, {"section": "Vocabulário", "prompt": "Diese ______ ist nicht leicht.", "options": ["Aufgabe", "Zug", "Nachbar", "Termin"], "answer": 0, "translation": "Esta tarefa não é fácil.", "explanation": "„Aufgabe“ significa tarefa ou exercício."}, {"section": "Vocabulário", "prompt": "Am Ende des Kurses feiern wir den ______.", "options": ["Abschied", "Ausflug", "Termin", "Regen"], "answer": 0, "translation": "No fim do curso, celebramos a despedida.", "explanation": "„Abschied“ significa despedida."}, {"section": "Vocabulário", "prompt": "Zu Beginn macht jeder eine kurze ______.", "options": ["Vorstellung", "Wahrheit", "Schule", "Hausaufgabe"], "answer": 0, "translation": "No início, cada pessoa faz uma breve apresentação.", "explanation": "„Vorstellung“ pode significar apresentação."}, {"section": "Interrogativos", "prompt": "______ heißt du?", "options": ["Wie", "Was", "Wer", "Woran"], "answer": 0, "translation": "Como você se chama?", "explanation": "„Wie heißt du?“ é a pergunta usada para saber o nome."}, {"section": "Interrogativos", "prompt": "______ machst du heute Abend?", "options": ["Was", "Wie", "Wer", "Woran"], "answer": 0, "translation": "O que você faz hoje à noite?", "explanation": "„Was“ significa o que."}, {"section": "Interrogativos", "prompt": "______ ist dein Deutschlehrer?", "options": ["Wer", "Wie", "Was", "Woran"], "answer": 0, "translation": "Quem é seu professor de alemão?", "explanation": "„Wer“ significa quem."}, {"section": "Interrogativos", "prompt": "______ denkst du gerade?", "options": ["Woran", "Wer", "Wie", "Was"], "answer": 0, "translation": "Em que você está pensando agora?", "explanation": "O verbo „denken an“ forma a pergunta „Woran denkst du?“."}, {"section": "Comunicação", "prompt": "Welche ______ ist richtig?", "options": ["Aussage", "Schlüssel", "Regen", "Nachbar"], "answer": 0, "translation": "Qual afirmação está correta?", "explanation": "„Aussage“ significa afirmação e aparece com frequência em provas."}, {"section": "Comunicação", "prompt": "Ich bin heute sehr ______ und möchte schlafen.", "options": ["müde", "schnell", "wichtig", "heiß"], "answer": 0, "translation": "Hoje estou muito cansado e quero dormir.", "explanation": "„müde“ significa cansado."}, {"section": "Comunicação", "prompt": "______ du Deutsch?", "options": ["Sprichst", "Wirst", "Findest", "Bleibst"], "answer": 0, "translation": "Você fala alemão?", "explanation": "„Sprichst du Deutsch?“ usa a 2ª pessoa singular de „sprechen“."}, {"section": "Comunicação", "prompt": "Ich ______ ein bisschen Deutsch sprechen.", "options": ["kann", "werde", "wird", "bleibe"], "answer": 0, "translation": "Eu sei/consigo falar um pouco de alemão.", "explanation": "„kann“ expressa capacidade: saber ou conseguir fazer algo."}, {"section": "Comunicação", "prompt": "Wir möchten unsere Freunde zur Party ______.", "options": ["einladen", "werden", "finden", "bleiben"], "answer": 0, "translation": "Queremos convidar nossos amigos para a festa.", "explanation": "O verbo correto é „einladen“: convidar."}, {"section": "Werden", "prompt": "Ich ______ nächstes Jahr 30 Jahre alt.", "options": ["werde", "wirst", "wird", "werden"], "answer": 0, "translation": "Eu farei 30 anos no próximo ano.", "explanation": "Com „ich“, a forma de „werden“ é „werde“."}, {"section": "Werden", "prompt": "Du ______ langsam müde.", "options": ["wirst", "werde", "wird", "werdet"], "answer": 0, "translation": "Você está ficando cansado aos poucos.", "explanation": "Com „du“, usa-se „wirst“."}, {"section": "Werden", "prompt": "Im Sommer ______ es sehr heiß.", "options": ["wird", "werde", "wirst", "werden"], "answer": 0, "translation": "No verão fica muito quente.", "explanation": "Com „es“, a forma correta é „wird“."}, {"section": "Werden", "prompt": "Wir ______ morgen zu Hause bleiben.", "options": ["werden", "werdet", "wird", "wirst"], "answer": 0, "translation": "Nós ficaremos em casa amanhã.", "explanation": "Com „wir“, usa-se „werden“."}, {"section": "Werden", "prompt": "Ihr ______ die Aufgabe später machen.", "options": ["werdet", "werden", "wird", "wirst"], "answer": 0, "translation": "Vocês farão a tarefa mais tarde.", "explanation": "Com „ihr“, usa-se „werdet“."}, {"section": "Werden", "prompt": "Sie ______ bald Deutsch sprechen.", "options": ["werden", "werdet", "wird", "werde"], "answer": 0, "translation": "O senhor/A senhora falará alemão em breve.", "explanation": "Com o pronome formal „Sie“, usa-se „werden“."}, {"section": "Compreensão", "prompt": "Morgen hat Anna einen Termin. Welche Aussage ist richtig?", "options": ["Anna hat heute einen Termin.", "Anna hat morgen einen Termin.", "Anna fährt morgen mit dem Zug.", "Anna bleibt wegen des Regens zu Hause."], "answer": 1, "translation": "Amanhã Anna tem um compromisso. Qual afirmação está correta?", "explanation": "A frase informa diretamente que o compromisso é amanhã."}, {"section": "Compreensão", "prompt": "Der Zug kommt später. Was bedeutet das?", "options": ["Der Zug kommt früher.", "Der Zug kommt nicht.", "Der Zug hat Verspätung.", "Der Zug fährt sehr schnell."], "answer": 2, "translation": "O trem chega mais tarde. O que isso significa?", "explanation": "Se o trem chega mais tarde, ele está atrasado: „hat Verspätung“."}];
+const STORAGE_KEY = "treino_alemao_certificacao_v1";
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  updateProgress();
+}
+
+function getEntry(i) {
+  if (!state[i]) state[i] = {selected:null, checked:false, completed:false, correct:false, translation:false};
+  return state[i];
+}
+
+function render() {
+  const container = document.getElementById("questions");
+  const section = document.getElementById("sectionFilter").value;
+  const status = document.getElementById("statusFilter").value;
+  container.innerHTML = "";
+  let shown = 0;
+
+  QUESTIONS.forEach((q,i) => {
+    const s = getEntry(i);
+    if (section !== "all" && q.section !== section) return;
+    if (status === "pending" && s.completed) return;
+    if (status === "done" && !s.completed) return;
+    shown++;
+
+    const card = document.createElement("article");
+    card.className = "question-card" + (s.completed ? " done" : "");
+    card.id = "q-" + i;
+
+    const options = q.options.map((opt,j) => {
+      let cls = "option";
+      if (s.selected === j) cls += " selected";
+      if (s.checked && j === q.answer) cls += " correct";
+      if (s.checked && s.selected === j && j !== q.answer) cls += " wrong";
+      return `<label class="${cls}">
+        <input type="radio" name="q${i}" value="${j}" ${s.selected===j?"checked":""} ${s.checked?"disabled":""}>
+        <span><strong>${String.fromCharCode(65+j)}.</strong> ${opt}</span>
+      </label>`;
+    }).join("");
+
+    card.innerHTML = `
+      <div class="question-head">
+        <div><span class="q-number">Questão ${i+1}</span> <span class="badge">${q.section}</span></div>
+        <label class="completed-label">
+          <input type="checkbox" class="complete-box" ${s.completed?"checked":""}>
+          Realizada
+        </label>
+      </div>
+      <div class="prompt" lang="de">${q.prompt}</div>
+      <div class="options">${options}</div>
+      <div class="actions">
+        <button class="primary check-btn" ${s.checked?"disabled":""}>Corrigir questão</button>
+        <button class="secondary translate-btn">${s.translation?"Ocultar tradução":"Ver tradução"}</button>
+        <button class="secondary retry-btn" ${s.checked?"":"style='display:none'"}>Tentar novamente</button>
+      </div>
+      <div class="feedback ${s.checked?"show ":""}${s.correct?"ok":"bad"}">
+        ${s.checked ? (s.correct ? "✓ Resposta correta. " : "✗ Resposta incorreta. ") + q.explanation + 
+        "<br><strong>Gabarito: " + String.fromCharCode(65+q.answer) + ". " + q.options[q.answer] + "</strong>" : ""}
+      </div>
+      <div class="translation ${s.translation?"show":""}">
+        <strong>Tradução:</strong> ${q.translation}
+      </div>`;
+
+    card.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener("change", e => {
+      getEntry(i).selected = Number(e.target.value);
+      saveState();
+      render();
+      document.getElementById("q-"+i)?.scrollIntoView({block:"center"});
+    }));
+
+    card.querySelector(".check-btn").addEventListener("click", () => {
+      const x = getEntry(i);
+      if (x.selected === null) {
+        alert("Selecione uma alternativa antes de corrigir.");
+        return;
+      }
+      x.checked = true;
+      x.correct = x.selected === q.answer;
+      x.completed = true;
+      saveState();
+      render();
+      document.getElementById("q-"+i)?.scrollIntoView({block:"center"});
+    });
+
+    card.querySelector(".translate-btn").addEventListener("click", () => {
+      getEntry(i).translation = !getEntry(i).translation;
+      saveState();
+      render();
+      document.getElementById("q-"+i)?.scrollIntoView({block:"center"});
+    });
+
+    card.querySelector(".retry-btn").addEventListener("click", () => {
+      const keepTranslation = getEntry(i).translation;
+      state[i] = {selected:null, checked:false, completed:false, correct:false, translation:keepTranslation};
+      saveState();
+      render();
+      document.getElementById("q-"+i)?.scrollIntoView({block:"center"});
+    });
+
+    card.querySelector(".complete-box").addEventListener("change", e => {
+      getEntry(i).completed = e.target.checked;
+      saveState();
+      render();
+    });
+
+    container.appendChild(card);
+  });
+
+  if (!shown) container.innerHTML = '<div class="empty">Nenhuma questão corresponde ao filtro escolhido.</div>';
+  updateProgress();
+}
+
+function updateProgress() {
+  const entries = QUESTIONS.map((_,i)=>getEntry(i));
+  const done = entries.filter(x=>x.completed).length;
+  const checked = entries.filter(x=>x.checked).length;
+  const correct = entries.filter(x=>x.checked && x.correct).length;
+  document.getElementById("progressText").textContent = `${done} de ${QUESTIONS.length} realizadas`;
+  document.getElementById("scoreText").textContent = checked ? `Acertos: ${correct} de ${checked} (${Math.round(correct/checked*100)}%)` : "Acertos: 0";
+  document.getElementById("progressBar").style.width = `${done/QUESTIONS.length*100}%`;
+}
+
+const sections = [...new Set(QUESTIONS.map(q=>q.section))];
+const sectionFilter = document.getElementById("sectionFilter");
+sections.forEach(s=>{
+  const o=document.createElement("option"); o.value=s; o.textContent=s; sectionFilter.appendChild(o);
+});
+sectionFilter.addEventListener("change",render);
+document.getElementById("statusFilter").addEventListener("change",render);
+
+document.getElementById("continueBtn").addEventListener("click",()=>{
+  const idx=QUESTIONS.findIndex((_,i)=>!getEntry(i).completed);
+  if(idx===-1) return alert("Parabéns! Todas as questões foram realizadas.");
+  document.getElementById("sectionFilter").value="all";
+  document.getElementById("statusFilter").value="all";
+  render();
+  setTimeout(()=>document.getElementById("q-"+idx)?.scrollIntoView({behavior:"smooth",block:"start"}),50);
+});
+
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  if(confirm("Deseja apagar todas as respostas e o progresso salvo?")) {
+    state={}; localStorage.removeItem(STORAGE_KEY); render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
